@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In - AuraShop{% endblock %}
+
+{% block content %}
+<div class="min-h-[85vh] flex flex-col justify-center items-center px-4 py-12 sm:px-6 lg:px-8 bg-slate-950 relative overflow-hidden">
+    <!-- Decorative background glow -->
+    <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-10 left-10 w-[300px] h-[300px] bg-brand-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="w-full max-w-md z-10">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="font-outfit text-3xl font-bold tracking-tight text-white sm:text-4xl font-outfit">Welcome Back</h2>
+            <p class="mt-2.5 text-sm text-slate-400">Sign in to your account to continue shopping.</p>
+        </div>
+
+        <!-- Card Container -->
+        <div class="bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
+            
+            <form class="space-y-6" action="{% url 'login_view' %}" method="POST">
+                {% csrf_token %}
+                
+                <!-- Username -->
+                <div>
+                    <label for="username" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Username</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <input id="username" name="username" type="text" required class="block w-full pl-10 pr-4 py-3 bg-slate-950/50 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all sm:text-sm" placeholder="johndoe">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+                        <a href="#" class="text-xs font-medium text-brand-400 hover:text-brand-300 transition-colors">Forgot password?</a>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <input id="password" name="password" type="password" required class="block w-full pl-10 pr-4 py-3 bg-slate-950/50 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all sm:text-sm" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center">
+                    <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 rounded bg-slate-950 border-slate-800 text-brand-600 focus:ring-brand-500 focus:ring-offset-slate-900">
+                    <label for="remember-me" class="ml-2 block text-sm text-slate-400">
+                        Remember me on this device
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all shadow-lg shadow-brand-950/50 hover:shadow-brand-900/40 hover:-translate-y-0.5 active:translate-y-0">
+                        Log In
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-sm text-slate-400 font-medium">
+                    Don't have an account? 
+                    <a href="{% url 'singup' %}" class="font-medium text-brand-400 hover:text-brand-300 transition-colors">Sign up now</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
