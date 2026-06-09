@@ -14,6 +14,11 @@ urlpatterns = [
         name='product_details'
     ),
     path(
+        'subcategory/<slug:slug>/',
+        subcategory_products,
+        name='subcategory_products'
+    ),
+    path(
         'about/',
         about_us,
         name='about_us'

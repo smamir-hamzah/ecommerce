@@ -1,7 +1,7 @@
 from django.template import context
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from .models import Category,Product,Contact,About_us
+from .models import Category,Product,Contact,About_us,Subcategory
 
 
 @login_required
@@ -16,6 +16,17 @@ def ecommerce(request):
         'ecommerce.html',
         context,
     )
+
+@login_required
+def subcategory_products(request, slug):
+    subcategory = get_object_or_404(Subcategory, slug=slug)
+    products = subcategory.products.all()
+
+    context = {
+        'subcategory': subcategory,
+        'products': products,
+    }
+    return render(request, 'subcategory_products.html', context)
 
 @login_required
 def product_details(request , slug):

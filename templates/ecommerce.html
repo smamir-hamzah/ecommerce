@@ -88,7 +88,7 @@
 
                             <!-- Products Grid -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {% for product in subcategory.products.all %}
+                                {% for product in subcategory.products.all|slice:":3" %}
                                     <div class="group bg-slate-900/30 border border-slate-900 hover:border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-950/20">
                                         <!-- Product Image container -->
                                         <div class="aspect-square bg-slate-950 relative overflow-hidden flex items-center justify-center">
@@ -142,6 +142,14 @@
                                     </div>
                                 {% endfor %}
                             </div>
+
+                            {% if subcategory.products.count > 10 %}
+                                <div class="pt-4 text-right">
+                                    <a href="{% url 'subcategory_products' subcategory.slug %}" class="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-slate-900 border border-slate-800 rounded-2xl hover:bg-slate-800 transition-all">
+                                        See More <i class="fa-solid fa-arrow-right text-xs"></i>
+                                    </a>
+                                </div>
+                            {% endif %}
                         </div>
                     {% endfor %}
                 </div>
