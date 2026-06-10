@@ -10,6 +10,11 @@
         <h1 style="font-size: 2rem; margin-bottom: 16px;">Payment Successful</h1>
         <p style="font-size: 1rem; color: #475569; margin-bottom: 28px;">Thank you! Your payment was processed successfully.</p>
         <a href="{% url 'ecommerce' %}" style="display: inline-block; padding: 12px 24px; background: #6366f1; color: #ffffff; border-radius: 9999px; text-decoration: none; font-weight: 600; transition: background .2s ease;">Return to Home</a>
+        {% if payment %}
+            <a href="{% url 'generate_invoice' payment.tran_id %}" style="display: inline-block; padding: 12px 24px; background: #10b981; color: #ffffff; border-radius: 9999px; text-decoration: none; font-weight: 600; transition: background .2s ease; margin-left: 12px; margin-top: 16px;">
+                Download Invoice
+            </a>
+        {% endif %}
     </div>
 </body>
-</html
+</html>
