@@ -96,15 +96,7 @@ def send_payment_email(email, tran_id, amount, status ,invoice_id=None):
     recipient_list,
     fail_silently=False
 )
-    
-    print(subject)
-    print(from_email)
-    print(message)
-    print(recipient_list)
-    print(subject)
-    print(from_email)
-    print(message)
-    print(recipient_list)
+
     
 
 

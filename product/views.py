@@ -2,11 +2,18 @@ from django.template import context
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Category,Product,Contact,About_us,Subcategory
+from django.core.cache import cache
+import time
 
 
 @login_required
 def ecommerce(request):
-    categories = Category.objects.prefetch_related('subcategories__products')
+    cahached_categories = cache.get('categories')
+    if cahached_categories is not None:
+        categories = cahached_categories
+    else:
+        categories = Category.objects.prefetch_related('subcategories__products')
+        cache.set('categories', categories, 60 * 1)  
 
     context = {
         'categories' : categories
@@ -19,8 +26,19 @@ def ecommerce(request):
 
 @login_required
 def subcategory_products(request, slug):
+    sart_time = time.time() 
     subcategory = get_object_or_404(Subcategory, slug=slug)
-    products = subcategory.products.all()
+    
+    cache_key = f'subcategory_{slug}_products'
+    cached_products = cache.get(cache_key)
+    if cached_products is not None:
+        products = cached_products
+    else:
+        products = subcategory.products.all()
+        cache.set(cache_key, products, 60 * 1)  
+
+    end_time = time.time()
+    print(f"subcategory_products view took {end_time - sart_time} seconds")
 
     context = {
         'subcategory': subcategory,
