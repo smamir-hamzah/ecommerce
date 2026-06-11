@@ -59,20 +59,22 @@ class Product(models.Model):
     slug = models.SlugField(unique=True, blank= True)  
     description = models.TextField()
     price = models.IntegerField()
-    image = models.ImageField(upload_to= 'products/')
-    def save(self, *args , **kwargs):
+    image = models.ImageField(upload_to='products/', default='products/ecommerce.jpg', blank=True)
+
+    def save(self, *args, **kwargs):
         if not self.slug:
             base_slug = slugify(self.name)
             slug = base_slug
             counter = 1
             while Product.objects.filter(slug=slug).exists():
                 slug = f'{base_slug}-{counter}'
-
-                counter +=1
-
+                counter += 1
             self.slug = slug
 
-        super().save(*args,**kwargs)
+        if not self.image:
+            self.image = 'products/ecommerce.jpg'
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
