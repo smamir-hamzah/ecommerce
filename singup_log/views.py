@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 import random
+from .task import send_email_now
 
 
 def singup (request):
@@ -53,12 +54,3 @@ def singup (request):
 
 
 
-def send_email_now (email,username,otp):
-    subject = 'Your OTP for Account Verification'
-    message = f'''
-        Hello {username},
-        Your One-Time verificaton code: 
-        {otp} '''
-    from_email = settings.EMAIL_HOST_USER
-    recipient_list = [email]
-    send_mail(subject,message, from_email,recipient_list)

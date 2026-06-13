@@ -11,9 +11,7 @@ from .models import Payment
 from product.models import Product
 from django.http import HttpResponse
 from reportlab.pdfgen import canvas
-
-
-
+from .task import send_payment_email
 
 
 def buy_now(request,slug):
@@ -70,37 +68,6 @@ def buy_now(request,slug):
         return redirect(response['GatewayPageURL'])
 
 
-
-
-def send_payment_email(email, tran_id, amount, status ,invoice_id=None):
-
-    from_email = settings.EMAIL_HOST_USER
-    recipient_list = [email]
-
-    if status == 'success':
-        subject = 'Payment Successfully Processed'
-        message = f'Transaction ID: {tran_id}\nAmount Paid: {amount} BDT\nInvoice ID: {invoice_id}\nThank you for your purchase! Your payment was successful.'
-
-    elif status == 'fail':
-        subject = 'Payment Failed'
-        message = f'Transaction ID: {tran_id}\nAmount: {amount} BDT\nPlease try again.'
-
-    else:
-        subject = 'Payment Cancelled'
-        message = f'Transaction ID: {tran_id}\nAmount: {amount} BDT\nPayment was cancelled.'
-
-    send_mail(
-    subject,
-    message,
-    from_email,
-    recipient_list,
-    fail_silently=False
-)
-
-    
-
-
-    
 
 @csrf_exempt
 def pysuccess(request):
@@ -209,7 +176,7 @@ def generate_invoice(request, tran_id):
     elements.append(customer_info)
     elements.append(Spacer(1, 20))
 
-    # Table Data
+    # Table for Payment Details
     data = [
         ["Description", "Amount"],
         ["Order Payment", f"{payment.amount} BDT"],
