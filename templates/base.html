@@ -111,8 +111,8 @@
                 <!-- Auth Section / Action Buttons -->
                 <div class="hidden md:flex items-center space-x-4">
                     {% if user.is_authenticated %}
-                        <div class="relative group">
-                            <button class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all">
+                        <div class="relative group" id="user-dropdown">
+                            <button class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all" id="user-dropdown-btn">
                                 {% if user.profile_image %}
                                     <img src="{{ user.profile_image.url }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full border border-brand-500/30 object-cover">
                                 {% else %}
@@ -121,10 +121,10 @@
                                     </div>
                                 {% endif %}
                                 <span class="text-sm font-medium text-slate-200">{{ user.first_name|default:user.username }}</span>
-                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:rotate-180 transition-transform duration-300"></i>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-300" id="dropdown-chevron"></i>
                             </button>
                             <!-- Dropdown menu -->
-                            <div class="absolute right-0 mt-2 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto transition-all duration-200 ease-out origin-top-right">
+                            <div class="absolute right-0 mt-2 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 opacity-0 scale-95 pointer-events-none transition-all duration-200 ease-out origin-top-right" id="user-dropdown-menu">
                                 <a href="{% url 'profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">
                                     <i class="fa-regular fa-user text-slate-400"></i> My Profile
                                 </a>
@@ -265,6 +265,44 @@
 
     <!-- Scripts -->
     <script>
+        // Dropdown menu functionality
+        const dropdown = document.getElementById('user-dropdown');
+        const dropdownBtn = document.getElementById('user-dropdown-btn');
+        const dropdownMenu = document.getElementById('user-dropdown-menu');
+        const dropdownChevron = document.getElementById('dropdown-chevron');
+        let closeTimeout;
+
+        function openDropdown() {
+            clearTimeout(closeTimeout);
+            dropdownMenu.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+            dropdownMenu.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+            dropdownChevron.classList.add('rotate-180');
+        }
+
+        function closeDropdown() {
+            dropdownMenu.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+            dropdownMenu.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+            dropdownChevron.classList.remove('rotate-180');
+        }
+
+        // Show dropdown on button hover
+        if(dropdownBtn) {
+            dropdownBtn.addEventListener('mouseenter', openDropdown);
+            dropdownBtn.addEventListener('mouseleave', () => {
+                closeTimeout = setTimeout(closeDropdown, 200);
+            });
+        }
+
+        // Keep dropdown open when hovering over it
+        if(dropdownMenu) {
+            dropdownMenu.addEventListener('mouseenter', () => {
+                clearTimeout(closeTimeout);
+            });
+            dropdownMenu.addEventListener('mouseleave', () => {
+                closeTimeout = setTimeout(closeDropdown, 100);
+            });
+        }
+
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
             const icon = document.getElementById('mobile-menu-icon');
@@ -291,6 +329,8 @@
                 closeToast(toast);
             }, 4000);
         });
+
+
     </script>
     {% block extra_js %}{% endblock %}
 </body>

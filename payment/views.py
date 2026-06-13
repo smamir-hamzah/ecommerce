@@ -158,7 +158,16 @@ def pycancle(request):
 
 
 
-
+from django.http import HttpResponse
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle,
+    Paragraph,
+    Spacer
+)
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
 
 def generate_invoice(request, tran_id):
     payment = Payment.objects.get(tran_id=tran_id)
@@ -168,21 +177,109 @@ def generate_invoice(request, tran_id):
         f'attachment; filename="invoice_{tran_id}.pdf"'
     )
 
-    p = canvas.Canvas(response)
+    # Create PDF document
+    doc = SimpleDocTemplate(response)
 
-    p.setFont("Helvetica-Bold", 18)
-    p.drawString(100, 800, "INVOICE")
+    # Styles
+    styles = getSampleStyleSheet()
 
-    p.setFont("Helvetica", 12)
-    p.drawString(100, 760, f"Invoice No: {payment.invoice_id}")
-    p.drawString(100, 740, f"Transaction ID: {payment.tran_id}")
-    p.drawString(100, 720, f"Customer Email: {payment.email}")
-    p.drawString(100, 700, f"Amount: {payment.amount} BDT")
-    p.drawString(100, 680, f"Status: {payment.status}")
+    # PDF elements
+    elements = []
 
-    p.drawString(100, 630, "Thank you for your purchase.")
+    # Title
+    title = Paragraph(
+        "<b>INVOICE</b>",
+        styles['Title']
+    )
+    elements.append(title)
 
-    p.showPage()
-    p.save()
+    elements.append(Spacer(1, 20))
+
+    # Customer Information
+    customer_info = Paragraph(
+        f"""
+        <b>Invoice ID:</b> {payment.invoice_id}<br/>
+        <b>Transaction ID:</b> {payment.tran_id}<br/>
+        <b>Email:</b> {payment.email}<br/>
+        <b>Status:</b> {payment.status}
+        """,
+        styles['Normal']
+    )
+
+    elements.append(customer_info)
+    elements.append(Spacer(1, 20))
+
+    # Table Data
+    data = [
+        ["Description", "Amount"],
+        ["Order Payment", f"{payment.amount} BDT"],
+    ]
+
+    table = Table(data, colWidths=[300, 150])
+
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2563EB')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+
+        ('BACKGROUND', (0, 1), (-1, -1), colors.whitesmoke),
+
+        ('ALIGN', (1, 1), (1, -1), 'RIGHT'),
+    ]))
+
+    elements.append(table)
+
+    elements.append(Spacer(1, 20))
+
+    # Total
+    total = Paragraph(
+        f"<b>Total Amount:</b> {payment.amount} BDT",
+        styles['Heading2']
+    )
+
+    elements.append(total)
+
+    elements.append(Spacer(1, 30))
+
+    # Footer
+    footer = Paragraph(
+        "Thank you for shopping with us!",
+        styles['Italic']
+    )
+
+    elements.append(footer)
+
+    # Build PDF
+    doc.build(elements)
 
     return response
+
+# def generate_invoice(request, tran_id):
+#     payment = Payment.objects.get(tran_id=tran_id)
+
+#     response = HttpResponse(content_type='application/pdf')
+#     response['Content-Disposition'] = (
+#         f'attachment; filename="invoice_{tran_id}.pdf"'
+#     )
+
+#     p = canvas.Canvas(response)
+
+#     p.setFont("Helvetica-Bold", 18)
+#     p.drawString(100, 800, "INVOICE")
+
+#     p.setFont("Helvetica", 12)
+#     p.drawString(100, 760, f"Invoice No: {payment.invoice_id}")
+#     p.drawString(100, 740, f"Transaction ID: {payment.tran_id}")
+#     p.drawString(100, 720, f"Customer Email: {payment.email}")
+#     p.drawString(100, 700, f"Amount: {payment.amount} BDT")
+#     p.drawString(100, 680, f"Status: {payment.status}")
+
+#     p.drawString(100, 630, "Thank you for your purchase.")
+
+#     p.showPage()
+#     p.save()
+
+#     return response

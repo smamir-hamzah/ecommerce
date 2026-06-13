@@ -5,6 +5,7 @@ from user_data.models import CustomUser
 from django.contrib import messages
 from django.conf import settings
 from django.core.mail import send_mail
+from django.utils import timezone
 import random
 
 
@@ -33,7 +34,9 @@ def singup (request):
             is_verified = False
 
         )
-
+        user.otp_created_at = timezone.now()
+        user.save()
+        
         try:
             send_email_now(email,username,otp)
             messages.success(request,'Account created - cheek you email')
