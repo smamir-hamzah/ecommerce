@@ -18,15 +18,6 @@ urlpatterns = [
         subcategory_products,
         name='subcategory_products'
     ),
-    path(
-        'about/',
-        about_us,
-        name='about_us'
-    ),
-    path(
-        'contact/',
-        contact_us,
-        name='contact_us'
-    ),
+
 
 ]

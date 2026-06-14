@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from django.conf import settings
 
 ###### Categpory Model 
 
@@ -78,18 +79,6 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+    
 
-class About_us(models.Model):
-    title = models.CharField(max_length=70)
-    description = models.TextField()
-    def __str__(self):
-        return self.title
-
-class Contact(models.Model):
-    name = models.CharField(max_length=50)
-    email = models.EmailField()
-    subject = models.CharField(max_length=100)
-    message = models.TextField()
-    def __str__(self):
-        return self.name
 

@@ -1,6 +1,6 @@
 from django.shortcuts import render,redirect
 from django.contrib.auth.decorators import login_required
-
+from .models import Contact,About_us
 
 def profile(request):
     user = request.user
@@ -21,4 +21,31 @@ def profile(request):
         request,
         'profile.html',
         context,
-        )       
+        )
+
+
+def about_us(request):
+    about=About_us.objects.all()
+    context={
+        'about':about
+    }
+    return render(request,'about_us.html',context)
+
+
+
+
+@login_required
+def contact_us(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+        contact = Contact.objects.create(
+            name = name,
+            email = email,
+            subject = subject,
+            message = message
+        )
+        contact.save()
+    return render(request,'contact_us.html')

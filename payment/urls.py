@@ -1,7 +1,7 @@
 
 from django.urls import path
-from otp_verify import views
-from .views import buy_now, pysuccess, pyfail, pycancle ,generate_invoice
+from .views import buy_now, pysuccess, pyfail, pycancle
+from .task import generate_invoice
 
 urlpatterns = [
     path('buy/<slug:slug>/', buy_now, name='buy_now'),

@@ -1,7 +1,5 @@
 from django.contrib import admin
-
-from product.views import contact_us
-from .models import Category,Subcategory,Product,About_us,Contact
+from .models import Category,Subcategory,Product
 
 
 class SubcategoryInline(admin.TabularInline):
@@ -24,9 +22,6 @@ class ProductAdmin(admin.ModelAdmin):
 admin.site.register(Category,CategoryAdmin)
 admin.site.register(Subcategory,SubcategoryAdmin)
 admin.site.register(Product)
-admin.site.register(About_us)
-admin.site.register(Contact)
 
-admin.site.site_header = "E-commerce Admin"
-admin.site.site_title = "E-commerce Admin Portal"
-admin.site.index_title = "Welcome to E-commerce Admin Portal"   
+
+

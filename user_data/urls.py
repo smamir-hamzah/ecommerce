@@ -8,5 +8,16 @@ urlpatterns = [
         profile,
         name='profile'
     ),
+    path(
+        'about/',
+        about_us,
+        name='about_us'
+    ),
+    path(
+        'contact/',
+        contact_us,
+        name='contact_us'
+    ),
+
         
 ]
