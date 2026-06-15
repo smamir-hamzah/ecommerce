@@ -1,8 +1,8 @@
 from decimal import Decimal
-from .models import Cart
 
 def cart_context(request):
     if request.user.is_authenticated:
+        from cart_storage.models import Cart
         cart, _ = Cart.objects.get_or_create(user=request.user)
         items = cart.items.select_related('product').all()
         cart_total_quantity = sum(item.quantity for item in items)

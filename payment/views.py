@@ -1,16 +1,17 @@
-from decimal import Decimal
 from django.shortcuts import render, get_object_or_404, redirect
-from django.utils import timezone
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
+from product.models import Product
+from cart_storage.models import Order,OrderItem
 from django.views.decorators.csrf import csrf_exempt
+from sslcommerz_lib import SSLCOMMERZ
+from .task import send_payment_email
+from django.utils import timezone
+from django.contrib import messages
 from django.urls import reverse
+from decimal import Decimal
+from .models import Payment
 import random
 import uuid
-from sslcommerz_lib import SSLCOMMERZ
-from .models import Payment
-from product.models import Product, OrderItem, Order
-from .task import send_payment_email
 
 
 @login_required
@@ -66,8 +67,8 @@ def buy_now(request, slug):
         'emi_option': 0,
         'cus_name': f"{user.first_name} {user.last_name}".strip() or user.username,
         'cus_email': user.email,
-        'cus_phone': user.phone or '01700000000',
-        'cus_add1': user.address or 'Default Address',
+        'cus_phone': user.phone ,
+        'cus_add1': user.address,
         'cus_city': 'Dhaka',
         'cus_country': 'Bangladesh',
         'shipping_method': 'NO',
@@ -91,7 +92,7 @@ def buy_now(request, slug):
 
 
 
-##### Payment Status Views ############################################
+                ##### Payment Status ##########
 @csrf_exempt
 def pysuccess(request):
     payment = None
@@ -106,7 +107,7 @@ def pysuccess(request):
         payment.status = 'success'
         payment.save()
 
-        # Handle Cart Checkout vs Single Product Purchase
+        # Update Order status if this is a cart checkout
         if tran_id and tran_id.startswith('ORD-'):
             try:
                 parts = tran_id.split('-')

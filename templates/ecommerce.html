@@ -160,7 +160,7 @@
                                 {% endfor %}
                             </div>
 
-                            {% if subcategory.products.count > 10 %}
+                            {% if subcategory.products.count > 3 %}
                                 <div class="pt-4 text-right">
                                     <a href="{% url 'subcategory_products' subcategory.slug %}" class="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-slate-900 border border-slate-800 rounded-2xl hover:bg-slate-800 transition-all">
                                         See More <i class="fa-solid fa-arrow-right text-xs"></i>

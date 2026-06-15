@@ -1,5 +1,5 @@
 from django.db import models
-from product.models import Order
+from cart_storage.models import Order,OrderItem
 
 # Create your models here.
 class Payment(models.Model):
