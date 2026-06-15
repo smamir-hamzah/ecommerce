@@ -12,16 +12,25 @@ class ProductInline(admin.TabularInline):
 
 class CategoryAdmin(admin.ModelAdmin):
     inlines = [SubcategoryInline]
+    list_display = ('name',)
+    search_fields = ('name',)
 
 class SubcategoryAdmin(admin.ModelAdmin):
-    inlines = [ProductInline]
+    inlines = []
+    list_display = ('name','category')
+    search_fields = ('name',)
+    list_filter = ('category',)
 
 class ProductAdmin(admin.ModelAdmin):
     inlines = []
+    list_display = ('name','price','quantity','image')
+    search_fields = ('name','price')
+
+    
 
 admin.site.register(Category,CategoryAdmin)
 admin.site.register(Subcategory,SubcategoryAdmin)
-admin.site.register(Product)
+admin.site.register(Product,ProductAdmin)
 
 
 

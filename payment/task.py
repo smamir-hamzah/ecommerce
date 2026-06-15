@@ -3,7 +3,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.http import HttpResponse
 from reportlab.pdfgen import canvas
-from .views import Payment
+from .models import Payment
 from reportlab.platypus import (
     SimpleDocTemplate,
     Table,
@@ -16,10 +16,27 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 
 @shared_task
-def send_payment_email(email ,time, tran_id, user_name,phone,address, city, country, product_name, amount, status='success', invoice_id=None):
-
+def send_payment_email(email, time, tran_id, user_name, phone, address, city, country, product_name, amount, status='success', invoice_id=None):
     from_email = settings.EMAIL_HOST_USER
     recipient_list = [email]
+
+    payment = Payment.objects.get(tran_id=tran_id)
+    order = payment.order
+
+    product_lines = ""
+
+    # SAFE ORDER CHECK
+    if order:
+        for item in order.items.all():
+            product_lines += (
+                f"{item.product.name} "
+                f"(Qty: {item.quantity}) "
+                f"= ৳{item.subtotal}\n"
+            )
+        total_amount = order.total_amount
+    else:
+        product_lines = f"{product_name}\n"
+        total_amount = amount
 
     if status == 'success':
         subject = 'Payment Successfully Processed'
@@ -38,66 +55,60 @@ def send_payment_email(email ,time, tran_id, user_name,phone,address, city, coun
         City: {city}
         Country: {country}
 
-        Product: {product_name}
-        Amount Paid: {amount} BDT
+        Products:
+        {product_lines}
+
+        Total Amount: ৳ {total_amount}
 
         Thank you for your purchase.
         """
-
     elif status == 'failed':
         subject = 'Payment Failed'
         message = f"""
         =================================
         PAYMENT FAILED
         =================================
-
         Date: {time}
         Invoice ID: {invoice_id}
         Transaction ID: {tran_id}
-
         Customer Name: {user_name}
         Contact Number: {phone}
         Address: {address}
         City: {city}
         Country: {country}
-
-        Product: {product_name}
+        Products:
+        {product_lines}
         Amount Paid: {amount} BDT
-
         Please try again.
         """
-
     else:
-        status = 'cancelled'
         subject = 'Payment Cancelled'
         message = f"""
+
         =================================
         PAYMENT CANCELLED
         =================================
-
         Date: {time}
         Invoice ID: {invoice_id}
         Transaction ID: {tran_id}
-
         Customer Name: {user_name}
         Contact Number: {phone}
         Address: {address}
         City: {city}
         Country: {country}
-
-        Product: {product_name}
+        Products:
+        {product_lines}
         Amount Paid: {amount} BDT
-
         Payment was cancelled.
         """
 
     send_mail(
-    subject,
-    message,
-    from_email,
-    recipient_list,
-    fail_silently=False
-)
+        subject,
+        message,
+        from_email,
+        recipient_list,
+        fail_silently=False
+    )
 
 
 
@@ -106,6 +117,30 @@ def send_payment_email(email ,time, tran_id, user_name,phone,address, city, coun
 @shared_task
 def generate_invoice(request, tran_id):
     payment = Payment.objects.get(tran_id=tran_id)
+    order = payment.order
+
+    product_lines = ""
+
+    # =========================
+    # CASE 1: CART ORDER
+    # =========================
+    if order is not None and hasattr(order, "items"):
+        for item in order.items.all():
+            product_lines += (
+                f"{item.product.name} "
+                f"(Qty: {item.quantity}) "
+                f"= ৳{item.subtotal}\n"
+            )
+
+    # =========================
+    # CASE 2: BUY NOW (SINGLE PRODUCT)
+    # =========================
+    else:
+        product_lines = (
+            f"{payment.product_name} "
+            f"(Qty: 1) "
+            f"= ৳{payment.amount}\n"
+        )
 
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = (
@@ -177,7 +212,7 @@ def generate_invoice(request, tran_id):
 
     # Invoice Information
     invoice_info = [
-         ["time", payment.time.strftime('%Y-%m-%d %H:%M:%S')],
+        ["time", payment.time.strftime('%Y-%m-%d %H:%M:%S')],
         ["Invoice ID", payment.invoice_id],
         ["Transaction ID", payment.tran_id],
         ["Status", payment.status],
@@ -225,12 +260,21 @@ def generate_invoice(request, tran_id):
         Paragraph("<b>Order Details</b>", styles['Heading2'])
     )
 
+    order = payment.order
+
     order_data = [
-        ["Product", "Amount"],
-        [payment.product_name, f"৳ {payment.amount}"],
+        ["Product", "Qty", "Price", "Subtotal"]
     ]
 
-    order_table = Table(order_data, colWidths=[350, 150])
+    for item in order.items.all():
+        order_data.append([
+            item.product.name,
+            str(item.quantity),
+            f" .{item.price}",
+            f" {item.subtotal}"
+        ])
+
+    order_table = Table(order_data, colWidths=[200, 70, 100, 100])
 
     order_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2563EB')),
@@ -247,7 +291,7 @@ def generate_invoice(request, tran_id):
 
     # Total Box
     total_table = Table(
-        [["Total Amount", f"৳ {payment.amount}"]],
+        [["Total Amount", f" {payment.amount}"]],
         colWidths=[350, 150]
     )
 

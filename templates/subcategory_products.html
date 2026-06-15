@@ -27,7 +27,7 @@
             <div class="group bg-slate-900/30 border border-slate-900 hover:border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col h-full hover:shadow-2xl hover:shadow-brand-950/20">
                 <div class="aspect-square bg-slate-950 relative overflow-hidden flex items-center justify-center">
                     {% if product.image %}
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <a href="{% url 'product_details' product.slug %}"><img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></a>
                     {% else %}
                         <div class="w-full h-full bg-slate-950 flex flex-col items-center justify-center text-slate-600 p-4">
                             <i class="fa-regular fa-image text-4xl mb-2 text-slate-700"></i>
@@ -42,21 +42,45 @@
                     </div>
                 </div>
 
+                                     <!-- Card Info -->
                 <div class="p-5 flex flex-col flex-grow">
-                    <div class="mb-3">
+                    <div class="mb-2 flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-400 bg-brand-950/40 px-2.5 py-1 rounded-md border border-brand-900/20">
                             {{ subcategory.name }}
                         </span>
+                        {% if product.in_stock %}
+                            <span class="text-[9px] font-semibold text-emerald-400 bg-emerald-950/20 border border-emerald-900/30 px-2 py-0.5 rounded-md">
+                                {{ product.quantity }} in stock
+                            </span>
+                        {% else %}
+                            <span class="text-[9px] font-semibold text-rose-400 bg-rose-950/20 border border-rose-900/30 px-2 py-0.5 rounded-md">
+                                Out of Stock
+                            </span>
+                        {% endif %}
                     </div>
-                    <h3 class="font-semibold text-white group-hover:text-brand-400 transition-colors mb-2 line-clamp-1">{{ product.name }}</h3>
-                    <p class="text-sm text-slate-400 line-clamp-2 leading-relaxed mb-5 flex-grow">{{ product.description }}</p>
+                    <h4 class="font-semibold text-white group-hover:text-brand-400 transition-colors mb-2 line-clamp-1">
+                        <a href="{% url 'product_details' product.slug %}" class="hover:text-brand-400">{{ product.name }}</a>
+                    </h4>
+                        <p class="text-sm text-slate-400 line-clamp-2 leading-relaxed mb-5 flex-grow">
+                            {{ product.description }}
+                        </p>
+
+                        <!-- Actions -->
                     <div class="grid grid-cols-2 gap-3 mt-auto">
-                        <a href="{% url 'product_details' product.slug %}" class="flex items-center justify-center px-3 py-2.5 text-xs font-semibold border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white rounded-xl transition-all">
-                            Details
-                        </a>
-                        <a href="{% url 'buy_now' product.slug %}" class="flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 rounded-xl transition-all shadow-md shadow-brand-950/20 hover:shadow-brand-900/30">
-                            <i class="fa-solid fa-cart-shopping text-[10px]"></i> Buy Now
-                        </a>
+                        {% if product.in_stock %}
+                            <form action="{% url 'add_to_cart' product.id %}" method="post" class="m-0 ajax-cart-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="w-full flex items-center justify-center px-3 py-2.5 text-xs font-semibold border border-slate-800 text-slate-300 hover:text-white rounded-xl transition-all">Add to Cart</button>
+                            </form>
+                            <a href="{% url 'buy_now' product.slug %}" class="flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 rounded-xl transition-all shadow-md shadow-brand-950/20 hover:shadow-brand-900/30">
+                                <i class="fa-solid fa-cart-shopping text-[10px]"></i> Buy Now
+                            </a>
+                        {% else %}
+                            <button disabled class="col-span-2 w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-400 bg-slate-900/50 border border-slate-855 cursor-not-allowed rounded-xl">
+                                <i class="fa-solid fa-circle-xmark text-[10px]"></i> Out of Stock
+                            </button>
+                        {% endif %}
                     </div>
                 </div>
             </div>

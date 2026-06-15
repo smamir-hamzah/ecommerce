@@ -13,6 +13,7 @@ urlpatterns = [
     path('user/',include('user_data.urls')),
     path('otp/',include('otp_verify.urls')),
     path('',include('email_data.urls')),
+    path('cart/',include('cart_storage.urls')),
        
 ]
 if settings.DEBUG:

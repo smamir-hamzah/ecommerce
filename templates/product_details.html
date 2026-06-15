@@ -49,9 +49,15 @@
                 <div class="mb-6 pb-6 border-b border-slate-900">
                     <div class="flex items-baseline gap-3">
                         <span class="text-3xl font-extrabold text-white">{{ product.price }} BDT</span>
-                        <span class="text-xs text-emerald-400 font-semibold bg-emerald-950/40 border border-emerald-900/30 px-2 py-0.5 rounded-md">
-                            <i class="fa-solid fa-circle-check text-[10px] mr-1"></i> In Stock
-                        </span>
+                        {% if product.in_stock %}
+                            <span class="text-xs text-emerald-400 font-semibold bg-emerald-950/40 border border-emerald-900/30 px-2.5 py-1 rounded-md">
+                                <i class="fa-solid fa-circle-check text-[10px] mr-1"></i> In Stock ({{ product.quantity }} available)
+                            </span>
+                        {% else %}
+                            <span class="text-xs text-rose-400 font-semibold bg-rose-950/40 border border-rose-900/30 px-2.5 py-1 rounded-md">
+                                <i class="fa-solid fa-circle-xmark text-[10px] mr-1"></i> Out of Stock
+                            </span>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -67,9 +73,18 @@
             <!-- Call to Actions -->
             <div class="space-y-4 pt-6 border-t border-slate-900">
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="{% url 'buy_now' product.slug %}" class="flex-grow flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-lg shadow-brand-950/50 hover:shadow-brand-900/40">
-                        <i class="fa-solid fa-bolt-lightning text-xs"></i> Buy Now
-                    </a>
+                    {% if product.in_stock %}
+                        <a href="{% url 'buy_now' product.slug %}" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 transition-all shadow-lg">
+                            <i class="fa-solid fa-bolt-lightning text-xs"></i> Buy Now
+                        </a>
+                        <a href="{% url 'add_to_cart' product.id %}" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-slate-900 bg-emerald-400 hover:bg-emerald-300 transition-all ajax-cart-link">
+                            <i class="fa-solid fa-cart-plus text-xs"></i> Add to Cart
+                        </a>
+                    {% else %}
+                        <button disabled class="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-slate-400 bg-slate-900 border border-slate-800 cursor-not-allowed">
+                            <i class="fa-solid fa-circle-xmark text-xs"></i> Out of Stock
+                        </button>
+                    {% endif %}
                 </div>
 
                 <!-- Shipping / Trust features -->

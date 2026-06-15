@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart - AuraShop{% endblock %}
+
+{% block content %}
+<div id="cart-page-content" class="max-w-5xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold text-white mb-6">Your Cart</h2>
+
+    {% if items and items.count %}
+    <div class="space-y-6">
+        {% for item in items %}
+        <div class="flex items-center gap-4 bg-slate-900/20 p-4 rounded-lg border border-slate-900">
+            <div class="w-20 h-20 flex-shrink-0 overflow-hidden rounded-md bg-slate-950">
+                {% if item.product.image %}
+                    <a href="{% url 'product_details' item.product.slug %}"><img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover"></a>
+                {% endif %}
+            </div>
+
+            <div class="flex-1">
+                <a href="{% url 'product_details' item.product.slug %}" class="text-lg font-semibold text-white hover:text-brand-400">{{ item.product.name }}</a>
+                <p class="text-sm text-slate-400">{{ item.product.subcategory.name }}</p>
+            </div>
+
+            <div class="w-32 text-right">
+                <div class="text-sm text-slate-300">Price</div>
+                <div class="font-semibold text-white">{{ item.product.price }} BDT</div>
+            </div>
+
+            <div class="w-40 flex items-center justify-end">
+                <div class="flex items-center">
+                    <!-- Minus Button Form -->
+                    <form action="{% url 'update_cart' item.id %}" method="post" class="inline-block m-0 ajax-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="{{ item.quantity|add:"-1" }}">
+                        <button type="submit" class="w-8 h-8 flex items-center justify-center rounded-l-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 border-r-0 transition-colors">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- Manual Input Form -->
+                    <form action="{% url 'update_cart' item.id %}" method="post" class="inline-block m-0 ajax-cart-form">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="w-12 h-8 text-center bg-slate-800 text-white border border-slate-700 focus:outline-none focus:border-brand-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" onchange="this.form.requestSubmit()">
+                    </form>
+                    
+                    <!-- Plus Button Form -->
+                    <form action="{% url 'update_cart' item.id %}" method="post" class="inline-block m-0 ajax-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="{{ item.quantity|add:"1" }}">
+                        <button type="submit" class="w-8 h-8 flex items-center justify-center rounded-r-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 border-l-0 transition-colors">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="w-36 text-right">
+                <div class="text-sm text-slate-300">Subtotal</div>
+                <div class="font-semibold text-white">{{ item.subtotal }} BDT</div>
+                <div class="mt-2">
+                    <a href="{% url 'remove_from_cart' item.id %}" class="text-xs text-red-400 ajax-cart-link">Remove</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="flex justify-end items-center gap-6">
+            <div class="text-right">
+                <div class="text-sm text-slate-400">Total</div>
+                <div class="text-2xl font-bold text-white">{{ total }} BDT</div>
+            </div>
+            <a href="{% url 'checkout' %}" class="px-6 py-3 bg-emerald-600 text-white rounded-lg font-semibold">Proceed to Checkout</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-20">
+        <p class="text-slate-400 mb-4">Your cart is empty.</p>
+        <a href="{% url 'ecommerce' %}" class="px-5 py-2 bg-slate-800 text-white rounded-md">Continue Shopping</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
