@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'singup_log',
     'login_view',
     'cart_storage',
+    'review',
 ]
 
 AUTH_USER_MODEL = 'user_data.CustomUser'

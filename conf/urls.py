@@ -14,6 +14,7 @@ urlpatterns = [
     path('otp/',include('otp_verify.urls')),
     path('',include('email_data.urls')),
     path('cart/',include('cart_storage.urls')),
+    path('review/',include('review.urls')),
        
 ]
 if settings.DEBUG:

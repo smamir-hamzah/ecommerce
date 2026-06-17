@@ -210,6 +210,10 @@
                                     <i class="fa-regular fa-user text-slate-400"></i> My Profile
                                 </a>
                                 <div class="border-t border-slate-800 my-1"></div>
+                                <a href="{% url 'order_history' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">
+                                    <i class="fa-solid fa-box-open text-slate-400"></i> Order History
+                                </a>
+                                <div class="border-t border-slate-800 my-1"></div>
                                 <a href="{% url 'logout_view' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-rose-400 hover:text-rose-300 hover:bg-rose-950/20 transition-colors">
                                     <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
                                 </a>
@@ -246,6 +250,7 @@
             <a href="{% url 'about_us' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 transition-colors">About Us</a>
             <a href="{% url 'contact_us' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 transition-colors">Contact</a>
             {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 transition-colors">Order History</a>
                 <a href="{% url 'cart' %}" class="flex items-center justify-between px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-slate-900 transition-colors">
                     <span class="flex items-center gap-2">
                         <i class="fa-solid fa-cart-shopping text-slate-400"></i> Shopping Cart
@@ -257,7 +262,7 @@
                     {% endif %}
                 </a>
             {% endif %}
-            
+
             <div class="border-t border-slate-900 my-2 pt-2"></div>
             {% if user.is_authenticated %}
                 <div class="flex items-center gap-3 px-3 py-2">

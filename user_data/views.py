@@ -49,3 +49,4 @@ def contact_us(request):
         )
         contact.save()
     return render(request,'contact_us.html')
+

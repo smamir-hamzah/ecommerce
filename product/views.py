@@ -1,8 +1,9 @@
-from django.template import context
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from .models import Category,Product,Subcategory
-from cart_storage.models import Cart,CartItem,Order,OrderItem
+from django.db.models import Avg
+from .models import Category, Product, Subcategory
+from cart_storage.models import Cart, CartItem, Order, OrderItem
+from review.models import Review
 from django.core.cache import cache
 import time
 from decimal import Decimal
@@ -56,10 +57,24 @@ def subcategory_products(request, slug):
     return render(request, 'subcategory_products.html', context)
 
 @login_required
-def product_details(request , slug):
+def product_details(request, slug):
+    product = get_object_or_404(Product, slug=slug)
+    reviews = product.reviews.select_related('user').order_by('-created_at')
+    average_rating = reviews.aggregate(avg_rating=Avg('rating'))['avg_rating']
+    reviewable_statuses = ('paid', 'processing', 'shipped', 'delivered')
+    existing_review = Review.objects.filter(user=request.user, product=product).first()
+    can_review = OrderItem.objects.filter(
+        order__user=request.user,
+        product=product,
+        order__status__in=reviewable_statuses,
+    ).exists() and existing_review is None
+    can_edit_review = existing_review is not None
 
-    product = get_object_or_404(Product,slug=slug)
     context = {
-        'product':product
+        'product': product,
+        'reviews': reviews,
+        'average_rating': average_rating,
+        'can_review': can_review,
+        'can_edit_review': can_edit_review,
     }
-    return render(request,'product_details.html',context)
+    return render(request, 'product_details.html', context)
