@@ -1,7 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login
 from product.models import Product
-from cart_storage.models import Order,OrderItem
+from cart_storage.models import CartItem, Order, OrderItem
 from django.views.decorators.csrf import csrf_exempt
 from sslcommerz_lib import SSLCOMMERZ
 from .task import send_payment_email
@@ -12,6 +13,13 @@ from decimal import Decimal
 from .models import Payment
 import random
 import uuid
+
+
+def _restore_user_session(request, payment):
+    """Re-authenticate after SSLCommerz redirect (cross-site POST does not send session cookie)."""
+    if request.user.is_authenticated or not payment or not payment.order_id:
+        return
+    login(request, payment.order.user, backend='django.contrib.auth.backends.ModelBackend')
 
 
 @login_required
@@ -97,51 +105,26 @@ def buy_now(request, slug):
 def pysuccess(request):
     payment = None
     if request.method == 'POST':
-
         tran_id = request.POST.get('tran_id')
-
-        payment = Payment.objects.get(
-            tran_id=tran_id
-        )
+        payment = Payment.objects.select_related('order__user').get(tran_id=tran_id)
 
         payment.status = 'success'
         payment.save()
 
-        # Update Order status if this is a cart checkout
-        if tran_id and tran_id.startswith('ORD-'):
-            try:
-                parts = tran_id.split('-')
-                order_id = int(parts[1])
-                from product.models import Order, CartItem
-                
-                order = Order.objects.get(id=order_id)
-                order.status = 'paid'
-                order.save()
+        if payment.order:
+            order = payment.order
+            order.status = 'paid'
+            order.save()
 
-                # Decrement stock quantities for all items in the order
-                for item in order.items.all():
-                    if item.product.quantity >= item.quantity:
-                        item.product.quantity -= item.quantity
-                    else:
-                        item.product.quantity = 0
-                    item.product.save()
+            for item in order.items.select_related('product').all():
+                product = item.product
+                product.quantity = max(0, product.quantity - item.quantity)
+                product.save()
 
-                # Clear user's cart
+            if tran_id and tran_id.startswith('ORD-'):
                 CartItem.objects.filter(cart__user=order.user).delete()
-            except Exception as e:
-                import logging
-                logger = logging.getLogger(__name__)
-                logger.error(f"Error handling success callback for order checkout: {e}")
-        else:
-            # Decrement product quantity if product exists
-            from product.models import Product
-            try:
-                product = Product.objects.get(name=payment.product_name)
-                if product.quantity > 0:
-                    product.quantity -= 1
-                    product.save()
-            except Product.DoesNotExist:
-                pass  # Product not found, skip inventory update
+
+        _restore_user_session(request, payment)
 
         send_payment_email(
             payment.email,
@@ -166,25 +149,15 @@ def pyfail(request):
     payment = None
     if request.method == 'POST':
         tran_id = request.POST.get('tran_id')
-        payment = Payment.objects.get(
-            tran_id=tran_id
-        )
+        payment = Payment.objects.select_related('order__user').get(tran_id=tran_id)
         payment.status = 'fail'
         payment.save()
 
-        # Update Order status if this is a cart checkout
-        if tran_id and tran_id.startswith('ORD-'):
-            try:
-                parts = tran_id.split('-')
-                order_id = int(parts[1])
-                from product.models import Order
-                order = Order.objects.get(id=order_id)
-                order.status = 'cancelled'
-                order.save()
-            except Exception as e:
-                import logging
-                logger = logging.getLogger(__name__)
-                logger.error(f"Error handling failure callback for order checkout: {e}")
+        if payment.order:
+            payment.order.status = 'cancelled'
+            payment.order.save()
+
+        _restore_user_session(request, payment)
 
         send_payment_email(
             payment.email,
@@ -207,28 +180,16 @@ def pyfail(request):
 def pycancle(request):
     payment = None
     if request.method == 'POST':
-
         tran_id = request.POST.get('tran_id')
-
-        payment = Payment.objects.get(
-            tran_id=tran_id
-        )
+        payment = Payment.objects.select_related('order__user').get(tran_id=tran_id)
         payment.status = 'cancelled'
         payment.save()
 
-        # Update Order status if this is a cart checkout
-        if tran_id and tran_id.startswith('ORD-'):
-            try:
-                parts = tran_id.split('-')
-                order_id = int(parts[1])
-                from product.models import Order
-                order = Order.objects.get(id=order_id)
-                order.status = 'cancelled'
-                order.save()
-            except Exception as e:
-                import logging
-                logger = logging.getLogger(__name__)
-                logger.error(f"Error handling cancel callback for order checkout: {e}")
+        if payment.order:
+            payment.order.status = 'cancelled'
+            payment.order.save()
+
+        _restore_user_session(request, payment)
 
         send_payment_email(
             payment.email,

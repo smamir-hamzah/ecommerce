@@ -60,13 +60,18 @@ def product_details(request, slug):
     reviews = product.reviews.select_related('user').order_by('-created_at')
     average_rating = reviews.aggregate(avg_rating=Avg('rating'))['avg_rating']
     reviewable_statuses = ('paid', 'processing', 'shipped', 'delivered')
-    existing_review = Review.objects.filter(user=request.user, product=product).first()
-    can_review = OrderItem.objects.filter(
-        order__user=request.user,
-        product=product,
-        order__status__in=reviewable_statuses,
-    ).exists() and existing_review is None
-    can_edit_review = existing_review is not None
+    if request.user.is_authenticated:
+        existing_review = Review.objects.filter(user=request.user, product=product).first()
+        can_review = OrderItem.objects.filter(
+            order__user=request.user,
+            product=product,
+            order__status__in=reviewable_statuses,
+        ).exists() and existing_review is None
+        can_edit_review = existing_review is not None
+    else:
+        existing_review = None
+        can_review = False
+        can_edit_review = False
 
     context = {
         'product': product,
