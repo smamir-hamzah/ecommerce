@@ -1,5 +1,4 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
 from django.db.models import Avg
 from .models import Category, Product, Subcategory
 from cart_storage.models import Cart, CartItem, Order, OrderItem
@@ -16,7 +15,6 @@ from payment.models import Payment
 from django.contrib import messages
 
 
-@login_required
 def ecommerce(request):
     cahached_categories = cache.get('categories')
     if cahached_categories is not None:
@@ -34,7 +32,7 @@ def ecommerce(request):
         context,
     )
 
-@login_required
+
 def subcategory_products(request, slug):
     sart_time = time.time() 
     subcategory = get_object_or_404(Subcategory, slug=slug)
@@ -56,7 +54,7 @@ def subcategory_products(request, slug):
     }
     return render(request, 'subcategory_products.html', context)
 
-@login_required
+
 def product_details(request, slug):
     product = get_object_or_404(Product, slug=slug)
     reviews = product.reviews.select_related('user').order_by('-created_at')

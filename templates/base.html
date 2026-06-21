@@ -110,7 +110,6 @@
 
                 <!-- Auth Section / Action Buttons -->
                 <div class="hidden md:flex items-center space-x-4">
-                    {% if user.is_authenticated %}
                         <!-- Cart Dropdown -->
                         <div class="relative group mr-2" id="cart-dropdown">
                             <button class="relative flex items-center justify-center p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all" id="cart-dropdown-btn">
@@ -192,6 +191,7 @@
                             </div>
                         </div>
 
+                        {% if user.is_authenticated %}
                         <div class="relative group" id="user-dropdown">
                             <button class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all" id="user-dropdown-btn">
                                 {% if user.profile_image %}
@@ -219,11 +219,11 @@
                                 </a>
                             </div>
                         </div>
-                    {% else %}
-                        <a href="{% url 'login_view' %}" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Login</a>
-                        <a href="{% url 'singup' %}" class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 rounded-xl shadow-lg shadow-brand-950/50 hover:shadow-brand-900/40 hover:-translate-y-0.5 active:translate-y-0 transition-all">Sign Up</a>
-                    {% endif %}
-                </div>
+                        {% else %}
+                            <a href="{% url 'login_view' %}?next={{ request.path|urlencode }}" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Login</a>
+                            <a href="{% url 'singup' %}?next={{ request.path|urlencode }}" class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 rounded-xl shadow-lg shadow-brand-950/50 hover:shadow-brand-900/40 hover:-translate-y-0.5 active:translate-y-0 transition-all">Sign Up</a>
+                        {% endif %}
+                    </div>
 
                 <!-- Mobile Cart & Menu Buttons -->
                 <div class="md:hidden flex items-center space-x-2">
@@ -286,8 +286,8 @@
                 </a>
             {% else %}
                 <div class="grid grid-cols-2 gap-3 pt-2">
-                    <a href="{% url 'login_view' %}" class="flex justify-center items-center px-4 py-2 rounded-xl text-center text-sm font-medium border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-900 transition-all">Login</a>
-                    <a href="{% url 'singup' %}" class="flex justify-center items-center px-4 py-2 rounded-xl text-center text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 transition-all">Sign Up</a>
+                    <a href="{% url 'login_view' %}?next={{ request.path|urlencode }}" class="flex justify-center items-center px-4 py-2 rounded-xl text-center text-sm font-medium border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-900 transition-all">Login</a>
+                    <a href="{% url 'singup' %}?next={{ request.path|urlencode }}" class="flex justify-center items-center px-4 py-2 rounded-xl text-center text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 transition-all">Sign Up</a>
                 </div>
             {% endif %}
         </div>

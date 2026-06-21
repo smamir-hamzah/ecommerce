@@ -1,18 +1,62 @@
 from django.db import models
+from django.db.models import Q
 from django.conf import settings
 from product.models import Product
+import uuid
 
 class Cart(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
-        null=True, 
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
         blank=True,
+        unique=True,
+    )
+    session_key = models.CharField(
+        max_length=40,
+        blank=True,
+        null=True,
+        unique=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
     def __str__(self):
-        return f"Cart of {self.user.username}"
+        if self.user:
+            return f"Cart of {self.user.username}"
+        return f"Guest Cart ({self.session_key})"
+
+    @classmethod
+    def get_cart(cls, request):
+        if request.user.is_authenticated:
+            cart, _ = cls.objects.get_or_create(user=request.user)
+            session_key = request.session.get('cart_session_key')
+            if session_key:
+                try:
+                    guest_cart = cls.objects.get(session_key=session_key, user__isnull=True)
+                except cls.DoesNotExist:
+                    guest_cart = None
+
+                if guest_cart and guest_cart != cart:
+                    for item in guest_cart.items.all():
+                        cart_item, created = CartItem.objects.get_or_create(
+                            cart=cart,
+                            product=item.product,
+                            defaults={'quantity': item.quantity}
+                        )
+                        if not created:
+                            cart_item.quantity += item.quantity
+                            cart_item.save()
+                    guest_cart.delete()
+                    request.session.pop('cart_session_key', None)
+            return cart
+
+        session_key = request.session.get('cart_session_key')
+        if not session_key:
+            session_key = str(uuid.uuid4())
+            request.session['cart_session_key'] = session_key
+        cart, _ = cls.objects.get_or_create(session_key=session_key, user=None)
+        return cart
 
 class CartItem(models.Model):
     cart = models.ForeignKey(

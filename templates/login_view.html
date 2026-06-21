@@ -20,6 +20,7 @@
             
             <form class="space-y-6" action="{% url 'login_view' %}" method="POST">
                 {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 
                 <!-- Username -->
                 <div>
@@ -65,7 +66,7 @@
             <div class="mt-8 text-center">
                 <p class="text-sm text-slate-400 font-medium">
                     Don't have an account? 
-                    <a href="{% url 'singup' %}" class="font-medium text-brand-400 hover:text-brand-300 transition-colors">Sign up now</a>
+                    <a href="{% url 'singup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="font-medium text-brand-400 hover:text-brand-300 transition-colors">Sign up now</a>
                 </p>
             </div>
         </div>

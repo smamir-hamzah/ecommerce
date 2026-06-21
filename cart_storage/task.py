@@ -12,11 +12,32 @@ from django.urls import reverse
 import random
 import uuid
 
-@shared_task
+@login_required
 def checkout(request):
-    cart, _ = Cart.objects.get_or_create(user=request.user)
+    cart = Cart.get_cart(request)
     cart_items = cart.items.select_related('product').all()
     if not cart_items.exists():
+        return redirect('cart')
+
+    total = Decimal("0")
+    for item in cart_items:
+        total += Decimal(item.subtotal)
+
+    context = {
+        'cart_items': cart_items,
+        'total': total,
+        'user': request.user,
+    }
+    return render(request, 'checkout.html', context)
+
+
+@login_required
+def process_payment(request):
+    """Process payment - redirects to SSLCommerz gateway"""
+    cart = Cart.get_cart(request)
+    cart_items = cart.items.select_related('product').all()
+    if not cart_items.exists():
+        messages.error(request, "Your cart is empty")
         return redirect('cart')
 
     total = Decimal("0")
@@ -40,7 +61,6 @@ def checkout(request):
     tran_id = f"ORD-{order.id}-{random.randint(100000, 999999)}"
     product_names = ", ".join([f"{item.product.name} ({item.quantity})" for item in cart_items])[:250]
     user = request.user
-
 
     payment = Payment.objects.create(
         order=order,
@@ -98,4 +118,4 @@ def checkout(request):
     order.status = 'cancelled'
     order.save()
     messages.error(request, "Payment gateway unavailable. Please try again later.")
-    return redirect('cart')
+    return redirect('checkout')
