@@ -15,6 +15,14 @@ import random
 import uuid
 
 
+def _send_payment_notification(*args, **kwargs):
+    """Run the payment email task asynchronously when broker is available, otherwise execute it inline."""
+    try:
+        send_payment_email.apply_async(args=args, kwargs=kwargs, ignore_result=True)
+    except Exception:
+        send_payment_email.run(*args, **kwargs)
+
+
 def _restore_user_session(request, payment):
     """Re-authenticate after SSLCommerz redirect (cross-site POST does not send session cookie)."""
     if request.user.is_authenticated or not payment or not payment.order_id:
@@ -75,7 +83,7 @@ def buy_now(request, slug):
         'emi_option': 0,
         'cus_name': f"{user.first_name} {user.last_name}".strip() or user.username,
         'cus_email': user.email,
-        'cus_phone': user.phone ,
+        'cus_phone': user.phone,
         'cus_add1': user.address,
         'cus_city': 'Dhaka',
         'cus_country': 'Bangladesh',
@@ -86,11 +94,9 @@ def buy_now(request, slug):
         'product_category': product.subcategory.name,
         'product_profile': 'general',
     }
-
     response = sslcommez.createSession(post_body)
     if response.get('status') == 'SUCCESS' and response.get('GatewayPageURL'):
         return redirect(response['GatewayPageURL'])
-
     payment.status = 'cancelled'
     payment.save()
     order.status = 'cancelled'
@@ -126,7 +132,7 @@ def pysuccess(request):
 
         _restore_user_session(request, payment)
 
-        send_payment_email(
+        _send_payment_notification(
             payment.email,
             payment.time,
             payment.tran_id,
@@ -140,7 +146,6 @@ def pysuccess(request):
             'success',
             payment.invoice_id
         )
-
     return render(request, 'pysuccess.html', {'payment': payment})
 
 
@@ -158,8 +163,7 @@ def pyfail(request):
             payment.order.save()
 
         _restore_user_session(request, payment)
-
-        send_payment_email(
+        _send_payment_notification(
             payment.email,
             payment.time,
             payment.tran_id,
@@ -190,8 +194,7 @@ def pycancle(request):
             payment.order.save()
 
         _restore_user_session(request, payment)
-
-        send_payment_email(
+        _send_payment_notification(
             payment.email,
             payment.time,
             payment.tran_id,

@@ -5,10 +5,10 @@ from django.contrib.auth.models import AbstractUser
 class CustomUser(AbstractUser):
     first_name = models.CharField(max_length=30, blank=True)
     last_name = models.CharField(max_length=30, blank=True)
-    otp = models.CharField(max_length=6,
-    blank=True,null= True)
-    otp_created_at = models.DateTimeField(null=True,blank=True)
-    phone = models.CharField(max_length=20 , blank = True,null= True)
+    email = models.EmailField(unique=True)
+    otp = models.CharField(max_length=6, blank=True, null=True)
+    otp_created_at = models.DateTimeField(null=True, blank=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
     profile_image = models.ImageField(
         upload_to='profile/',
         blank= True,

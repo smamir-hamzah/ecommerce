@@ -3,100 +3,78 @@
 {% block title %}Checkout - AuraShop{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <h2 class="text-2xl font-bold text-white mb-8">Order Review</h2>
+<div class="max-w-4xl mx-auto px-4 py-12 sm:py-16">
+    <h2 class="font-outfit text-3xl font-bold text-slate-800 mb-8 animate-fade-in-up">Order Review</h2>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Order Items -->
-        <div class="lg:col-span-2">
-            <div class="bg-slate-900/30 rounded-lg border border-slate-800 p-6">
-                <h3 class="text-lg font-semibold text-white mb-4">Order Items</h3>
-                
+        <div class="lg:col-span-2 space-y-6">
+            <div class="glass-card-strong p-6 animate-fade-in-up delay-100">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-box text-brand-500"></i> Order Items</h3>
                 <div class="space-y-4">
                     {% for item in cart_items %}
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100 last:border-0 last:pb-0">
                         <div class="flex items-center gap-4">
                             {% if item.product.image %}
-                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-16 h-16 rounded object-cover">
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-16 h-16 rounded-xl object-cover border border-slate-100">
                             {% endif %}
                             <div>
-                                <p class="font-semibold text-white">{{ item.product.name }}</p>
-                                <p class="text-sm text-slate-400">{{ item.product.subcategory.name }}</p>
-                                <p class="text-sm text-slate-400">Quantity: {{ item.quantity }}</p>
+                                <p class="font-semibold text-slate-800">{{ item.product.name }}</p>
+                                <p class="text-sm text-slate-500">{{ item.product.subcategory.name }} · Qty: {{ item.quantity }}</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="font-semibold text-white">{{ item.subtotal }} BDT</p>
-                            <p class="text-sm text-slate-400">{{ item.product.price }} BDT each</p>
+                            <p class="font-semibold text-slate-800">{{ item.subtotal }} BDT</p>
+                            <p class="text-xs text-slate-400">{{ item.product.price }} BDT each</p>
                         </div>
                     </div>
                     {% endfor %}
                 </div>
             </div>
 
-            <!-- Shipping Address -->
-            <div class="bg-slate-900/30 rounded-lg border border-slate-800 p-6 mt-6">
-                <h3 class="text-lg font-semibold text-white mb-4">Shipping Address</h3>
-                
-                <div class="space-y-2 text-slate-300">
+            <div class="glass-card p-6 animate-fade-in-up delay-200">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-location-dot text-brand-500"></i> Shipping Address</h3>
+                <div class="space-y-2 text-slate-600 text-sm">
                     <p><span class="text-slate-400">Name:</span> {{ user.first_name }} {{ user.last_name|default:user.username }}</p>
                     <p><span class="text-slate-400">Email:</span> {{ user.email }}</p>
                     <p><span class="text-slate-400">Phone:</span> {{ user.phone|default:"Not provided" }}</p>
                     <p><span class="text-slate-400">Address:</span> {{ user.address|default:"Not provided" }}</p>
                 </div>
-                
-                <a href="{% url 'profile' %}" class="inline-block mt-4 text-sm text-blue-400 hover:text-blue-300">
-                    Edit Address
+                <a href="{% url 'profile' %}" class="inline-flex items-center gap-1 mt-4 text-sm text-brand-600 hover:text-brand-700 font-medium">
+                    <i class="fa-solid fa-pen text-xs"></i> Edit Address
                 </a>
             </div>
         </div>
 
-        <!-- Order Summary -->
         <div class="lg:col-span-1">
-            <div class="bg-slate-900/30 rounded-lg border border-slate-800 p-6 sticky top-20">
-                <h3 class="text-lg font-semibold text-white mb-6">Order Summary</h3>
-                
-                <div class="space-y-3 mb-6 pb-6 border-b border-slate-800">
-                    <div class="flex justify-between text-slate-300">
-                        <span>Subtotal</span>
-                        <span>{{ total }} BDT</span>
-                    </div>
-                    <div class="flex justify-between text-slate-300">
-                        <span>Shipping</span>
-                        <span>Free</span>
-                    </div>
-                    <div class="flex justify-between text-slate-300">
-                        <span>Tax</span>
-                        <span>0 BDT</span>
+            <div class="glass-card-strong p-6 sticky top-24 animate-fade-in-up delay-300">
+                <h3 class="text-lg font-semibold text-slate-800 mb-6">Order Summary</h3>
+                <div class="space-y-3 mb-6 pb-6 border-b border-slate-100 text-sm text-slate-600">
+                    <div class="flex justify-between"><span>Subtotal</span><span>{{ total }} BDT</span></div>
+                    <div class="flex justify-between"><span>Shipping</span><span class="text-emerald-600">Free</span></div>
+                    <div class="flex justify-between"><span>Tax</span><span>0 BDT</span></div>
+                </div>
+                <div class="flex justify-between text-xl font-bold text-slate-800 mb-6">
+                    <span>Total</span><span class="text-gradient">{{ total }} BDT</span>
+                </div>
+                <div class="glass-card p-4 mb-6">
+                    <p class="text-xs text-slate-400 mb-2">Payment Methods:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs bg-violet-50 text-brand-600 border border-violet-100 px-2 py-1 rounded-lg">Debit Card</span>
+                        <span class="text-xs bg-violet-50 text-brand-600 border border-violet-100 px-2 py-1 rounded-lg">Credit Card</span>
+                        <span class="text-xs bg-violet-50 text-brand-600 border border-violet-100 px-2 py-1 rounded-lg">Mobile Wallet</span>
                     </div>
                 </div>
-                
-                <div class="flex justify-between text-xl font-bold text-white mb-6">
-                    <span>Total</span>
-                    <span>{{ total }} BDT</span>
-                </div>
-
-                <!-- Payment Methods Info -->
-                <div class="bg-slate-800/50 rounded p-4 mb-6">
-                    <p class="text-xs text-slate-400 mb-2">Payment Methods Accepted:</p>
-                    <div class="flex gap-2">
-                        <span class="text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded">Debit Card</span>
-                        <span class="text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded">Credit Card</span>
-                        <span class="text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded">Mobile Wallet</span>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
                 <form method="POST" action="{% url 'process_payment' %}" class="space-y-3">
                     {% csrf_token %}
-                    <button type="submit" class="w-full px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-colors">
-                        Proceed to Payment
+                    <button type="submit" class="glass-btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2">
+                        <img src="https://www.logo.wine/a/logo/BKash/BKash-Icon-Logo.wine.svg" alt="bKash" class="h-5 w-auto">
+                        <span>bKash</span>
                     </button>
+                    <button type="submit" class="glass-btn-primary w-full py-3.5 text-sm">Nagad</button>
+                    <button type="submit" class="glass-btn-primary w-full py-3.5 text-sm">Bank Transfer</button>
+                    <button type="submit" class="glass-btn-primary w-full py-3.5 text-sm">Proceed to Payment</button>
                 </form>
-
-                <a href="{% url 'cart' %}" class="block text-center px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors">
-                    Back to Cart
-                </a>
+                <a href="{% url 'cart' %}" class="glass-btn-secondary block text-center w-full py-2.5 text-sm mt-3">Back to Cart</a>
             </div>
         </div>
     </div>

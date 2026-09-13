@@ -8,7 +8,7 @@ from cart_storage.models import Cart
 
 def login_view(request):
     next_url = request.GET.get('next') or request.POST.get('next') or request.session.get('auth_next')
-    next_url = next_url if next_url else None  # Convert empty strings to None
+    next_url = next_url if next_url else None
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
