@@ -1,20 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Successful Payment</title>
-</head>
-<body style="font-family: Arial, sans-serif; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0;">
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px 44px; text-align: center; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);">
-        <h1 style="font-size: 2rem; margin-bottom: 16px;">Payment Successful</h1>
-        <p style="font-size: 1rem; color: #475569; margin-bottom: 28px;">Thank you! Your payment was processed successfully.</p>
-        <a href="{% url 'ecommerce' %}" style="display: inline-block; padding: 12px 24px; background: #6366f1; color: #ffffff; border-radius: 9999px; text-decoration: none; font-weight: 600; transition: background .2s ease;">Return to Home</a>
-        {% if payment %}
-            <a href="{% url 'generate_invoice' payment.tran_id %}" style="display: inline-block; padding: 12px 24px; background: #10b981; color: #ffffff; border-radius: 9999px; text-decoration: none; font-weight: 600; transition: background .2s ease; margin-left: 12px; margin-top: 16px;">
-                Download Invoice
-            </a>
-        {% endif %}
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful - AuraShop{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-16">
+    <div class="glass-card-strong p-10 sm:p-14 text-center max-w-lg w-full shadow-2xl animate-scale-in">
+        <div class="w-20 h-20 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-6">
+            <i class="fa-solid fa-circle-check text-4xl text-emerald-500"></i>
+        </div>
+        <h1 class="font-outfit text-3xl font-bold text-slate-800 mb-3">Payment Successful</h1>
+        <p class="text-slate-500 mb-8">Thank you! Your payment was processed successfully.</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="{% url 'ecommerce' %}" class="glass-btn-primary px-6 py-3 text-sm">Return to Home</a>
+            {% if payment %}
+                <a href="{% url 'generate_invoice' payment.tran_id %}" class="glass-btn-secondary px-6 py-3 text-sm inline-flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-arrow-down text-xs"></i> Download Invoice
+                </a>
+            {% endif %}
+        </div>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

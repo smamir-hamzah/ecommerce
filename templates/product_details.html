@@ -4,155 +4,124 @@
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
-    <!-- Breadcrumbs & Back Navigation -->
-    <nav class="flex items-center space-x-2 text-sm text-slate-500 mb-8 sm:mb-12">
-        <a href="{% url 'ecommerce' %}" class="hover:text-slate-300 transition-colors">Catalog</a>
+    <nav class="flex items-center space-x-2 text-sm text-slate-400 mb-8 animate-fade-in-up">
+        <a href="{% url 'ecommerce' %}" class="hover:text-brand-600 transition-colors">Catalog</a>
         <i class="fa-solid fa-chevron-right text-[10px]"></i>
-        <span class="hover:text-slate-300 transition-colors">{{ product.subcategory.category.name }}</span>
+        <span>{{ product.subcategory.category.name }}</span>
         <i class="fa-solid fa-chevron-right text-[10px]"></i>
-        <span class="text-slate-400 font-medium">{{ product.subcategory.name }}</span>
+        <span class="text-slate-600 font-medium">{{ product.subcategory.name }}</span>
     </nav>
 
-    <!-- Product Split Container -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
-        
-        <!-- Left: Image Viewer (lg:col-span-7) -->
-        <div class="lg:col-span-7 space-y-4">
-            <div class="aspect-square w-full rounded-2xl bg-slate-900/40 border border-slate-900 flex items-center justify-center overflow-hidden shadow-2xl relative group">
+        <div class="lg:col-span-7 animate-fade-in-up delay-100">
+            <div class="aspect-square w-full glass-card-strong overflow-hidden shadow-xl group">
                 {% if product.image %}
                     <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
                 {% else %}
-                    <div class="w-full h-full bg-slate-950 flex flex-col items-center justify-center text-slate-600 p-8">
-                        <i class="fa-regular fa-image text-7xl mb-4 text-slate-800"></i>
-                        <span class="text-sm">No preview image available</span>
+                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-8">
+                        <i class="fa-regular fa-image text-7xl mb-4"></i>
+                        <span class="text-sm">No preview image</span>
                     </div>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Right: Content & Pricing Details (lg:col-span-5) -->
-        <div class="lg:col-span-5 flex flex-col justify-between py-2">
+        <div class="lg:col-span-5 flex flex-col justify-between py-2 animate-fade-in-up delay-200">
             <div>
-                <!-- Subcategory Badge -->
-                <div class="mb-4">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/20">
-                        {{ product.subcategory.name }}
-                    </span>
-                </div>
+                <span class="glass-badge inline-flex px-3 py-1 mb-4">{{ product.subcategory.name }}</span>
+                <h1 class="font-outfit text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-tight mb-4 leading-tight">{{ product.name }}</h1>
 
-                <!-- Product Name -->
-                <h1 class="font-outfit text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4 leading-tight">
-                    {{ product.name }}
-                </h1>
-
-                <!-- Pricing Block -->
-                <div class="mb-6 pb-6 border-b border-slate-900">
-                    <div class="flex items-baseline gap-3">
-                        <span class="text-3xl font-extrabold text-white">{{ product.price }} BDT</span>
+                <div class="mb-6 pb-6 border-b border-slate-100">
+                    <div class="flex items-baseline gap-3 flex-wrap">
+                        <span class="text-3xl font-extrabold text-gradient">{{ product.price }} BDT</span>
                         {% if product.in_stock %}
-                            <span class="text-xs text-emerald-400 font-semibold bg-emerald-950/40 border border-emerald-900/30 px-2.5 py-1 rounded-md">
-                                <i class="fa-solid fa-circle-check text-[10px] mr-1"></i> In Stock ({{ product.quantity }} available)
+                            <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-circle-check text-[10px] mr-1"></i> In Stock ({{ product.quantity }})
                             </span>
                         {% else %}
-                            <span class="text-xs text-rose-400 font-semibold bg-rose-950/40 border border-rose-900/30 px-2.5 py-1 rounded-md">
-                                <i class="fa-solid fa-circle-xmark text-[10px] mr-1"></i> Out of Stock
-                            </span>
+                            <span class="text-xs text-rose-500 font-semibold bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-lg">Out of Stock</span>
                         {% endif %}
                     </div>
                 </div>
 
-                <!-- Description -->
-                <div class="space-y-4 mb-8">
+                <div class="space-y-3 mb-8">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Description</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed">
-                        {{ product.description }}
-                    </p>
+                    <p class="text-sm text-slate-600 leading-relaxed">{{ product.description }}</p>
                 </div>
             </div>
 
-            <!-- Call to Actions -->
-            <div class="space-y-4 pt-6 border-t border-slate-900">
+            <div class="space-y-4 pt-6 border-t border-slate-100">
                 <div class="flex flex-col sm:flex-row gap-3">
                     {% if product.in_stock %}
-                        <a href="{% url 'buy_now' product.slug %}" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 transition-all shadow-lg">
+                        <a href="{% url 'buy_now' product.slug %}" class="glass-btn-primary flex items-center justify-center gap-2 px-6 py-3 text-sm flex-1">
                             <i class="fa-solid fa-bolt-lightning text-xs"></i> Buy Now
                         </a>
-                        <a href="{% url 'add_to_cart' product.id %}" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-slate-900 bg-emerald-400 hover:bg-emerald-300 transition-all ajax-cart-link">
+                        <a href="{% url 'add_to_cart' product.id %}" class="glass-btn-secondary flex items-center justify-center gap-2 px-6 py-3 text-sm flex-1 ajax-cart-link">
                             <i class="fa-solid fa-cart-plus text-xs"></i> Add to Cart
                         </a>
                     {% else %}
-                        <button disabled class="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-slate-400 bg-slate-900 border border-slate-800 cursor-not-allowed">
-                            <i class="fa-solid fa-circle-xmark text-xs"></i> Out of Stock
-                        </button>
+                        <button disabled class="w-full glass-btn-secondary py-3 text-sm opacity-50 cursor-not-allowed">Out of Stock</button>
                     {% endif %}
                 </div>
-
-                <!-- Shipping / Trust features -->
-                <div class="grid grid-cols-2 gap-4 mt-6">
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/20 border border-slate-900/50">
-                        <i class="fa-solid fa-truck text-brand-400 mt-0.5"></i>
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="glass-card p-3 flex items-start gap-2.5">
+                        <i class="fa-solid fa-truck text-brand-500 mt-0.5"></i>
                         <div>
-                            <h4 class="text-xs font-bold text-slate-300">Fast Shipping</h4>
-                            <p class="text-[10px] text-slate-500">Delivered within 2-3 days</p>
+                            <h4 class="text-xs font-bold text-slate-700">Fast Shipping</h4>
+                            <p class="text-[10px] text-slate-400">2–3 days delivery</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900/20 border border-slate-900/50">
-                        <i class="fa-solid fa-shield-halved text-brand-400 mt-0.5"></i>
+                    <div class="glass-card p-3 flex items-start gap-2.5">
+                        <i class="fa-solid fa-shield-halved text-brand-500 mt-0.5"></i>
                         <div>
-                            <h4 class="text-xs font-bold text-slate-300">Secure Payments</h4>
-                            <p class="text-[10px] text-slate-500">SSL Encrypted checkout</p>
+                            <h4 class="text-xs font-bold text-slate-700">Secure Payments</h4>
+                            <p class="text-[10px] text-slate-400">SSL encrypted</p>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
-        <div class="bg-slate-950 border border-slate-900 rounded-3xl p-8 shadow-xl">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h2 class="text-2xl font-bold text-white">Customer Reviews</h2>
-                    <p class="text-sm text-slate-500">Read what buyers are saying about this product.</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-sm text-slate-400">Average rating</p>
-                    <p class="text-3xl font-semibold text-white">{{ average_rating|default:"—" }}</p>
-                </div>
+    <!-- Reviews -->
+    <div class="mt-16 glass-card-strong p-8 sm:p-10 reveal">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Customer Reviews</h2>
+                <p class="text-sm text-slate-500">What buyers are saying.</p>
             </div>
-
-            {% if reviews %}
-                <div class="space-y-5">
-                    {% for review in reviews %}
-                        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800">
-                            <div class="flex items-center justify-between gap-4 mb-3">
-                                <div>
-                                    <p class="text-sm font-semibold text-white">{{ review.user.username }}</p>
-                                    <p class="text-xs text-slate-500">{{ review.created_at|date:"M d, Y" }}</p>
-                                </div>
-                                <div class="text-sm text-amber-300">
-                                    <span class="font-semibold">{{ review.rating }}/5</span>
-                                </div>
-                            </div>
-                            <p class="text-sm text-slate-300 leading-relaxed">{{ review.comment }}</p>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <p class="text-sm text-slate-500">There are no reviews for this product yet.</p>
-            {% endif %}
-
-            {% if can_review %}
-                <div class="mt-8 text-right">
-                    <a href="{% url 'review' product.id %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-brand-500 text-white font-semibold hover:bg-brand-400 transition">Write a review</a>
-                </div>
-            {% elif can_edit_review %}
-                <div class="mt-8 text-right">
-                    <a href="{% url 'review' product.id %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-brand-500 text-white font-semibold hover:bg-brand-400 transition">Edit review</a>
-                </div>
-            {% endif %}
+            <div class="text-right glass-card px-5 py-3">
+                <p class="text-xs text-slate-400">Average rating</p>
+                <p class="text-3xl font-bold text-gradient">{{ average_rating|default:"—" }}</p>
+            </div>
         </div>
+
+        {% if reviews %}
+            <div class="space-y-4">
+                {% for review in reviews %}
+                    <div class="glass-card p-5 animate-fade-in-up">
+                        <div class="flex items-center justify-between gap-4 mb-3">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">{{ review.user.username }}</p>
+                                <p class="text-xs text-slate-400">{{ review.created_at|date:"M d, Y" }}</p>
+                            </div>
+                            <span class="text-sm font-semibold text-amber-500">{{ review.rating }}/5 ★</span>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">{{ review.comment }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-slate-400">No reviews yet. Be the first!</p>
+        {% endif %}
+
+        {% if can_review or can_edit_review %}
+            <div class="mt-8 text-right">
+                <a href="{% url 'review' product.id %}" class="glass-btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm">
+                    {% if can_edit_review %}Edit review{% else %}Write a review{% endif %}
+                </a>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

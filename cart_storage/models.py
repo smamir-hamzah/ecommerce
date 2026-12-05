@@ -5,12 +5,11 @@ from product.models import Product
 import uuid
 
 class Cart(models.Model):
-    user = models.ForeignKey(
+    user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         null=True,
         blank=True,
-        unique=True,
     )
     session_key = models.CharField(
         max_length=40,

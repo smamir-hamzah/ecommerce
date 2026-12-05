@@ -21,7 +21,7 @@ def ecommerce(request):
         categories = cahached_categories
     else:
         categories = Category.objects.prefetch_related('subcategories__products')
-        cache.set('categories', categories, 60 * 1)  
+        cache.set('categories', categories, 60 * 1) 
 
     context = {
         'categories' : categories
