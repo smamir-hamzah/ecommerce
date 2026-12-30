@@ -1,14 +1,9 @@
 
-from django.urls import path ,include
-from .views import ecommerce,product_details,subcategory_products
+from django.urls import path
+from .views import product_details, subcategory_products
 
 
 urlpatterns = [
-    path(
-        '',
-        ecommerce,
-        name='ecommerce'
-    ),
     path(
         'product_details/<slug:slug>/',
         product_details,
