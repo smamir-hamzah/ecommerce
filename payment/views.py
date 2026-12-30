@@ -95,7 +95,7 @@ def buy_now(request, slug):
         'product_profile': 'general',
     }
     response = sslcommez.createSession(post_body)
-    if response.get('status') == 'SUCCESS' and response.get('GatewayPageURL'):
+    if isinstance(response, dict) and response.get('status') == 'SUCCESS' and response.get('GatewayPageURL'):
         return redirect(response['GatewayPageURL'])
     payment.status = 'cancelled'
     payment.save()

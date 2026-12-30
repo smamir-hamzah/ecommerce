@@ -9,6 +9,7 @@ click==8.1.8
 click-didyoumean==0.3.1
 click-plugins==1.1.1.2
 click-repl==0.3.0
+dj-database-url==3.0.1
 Django==4.2.30
 django-jazzmin==3.0.1
 django-redis==6.0.0
@@ -22,6 +23,7 @@ mysqlclient==2.2.7
 packaging==26.2
 pillow==11.3.0
 prompt_toolkit==3.0.52
+psycopg2-binary==2.9.12
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.1
 redis==7.0.1

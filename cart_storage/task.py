@@ -110,7 +110,7 @@ def process_payment(request):
 
     response = sslcommez.createSession(post_body)
 
-    if response.get('status') == 'SUCCESS' and response.get('GatewayPageURL'):
+    if isinstance(response, dict) and response.get('status') == 'SUCCESS' and response.get('GatewayPageURL'):
         return redirect(response['GatewayPageURL'])
 
     payment.status = 'cancelled'
